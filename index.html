@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💊 صيدلية</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+/* عام */
+body { margin:0; font-family:'Cairo',sans-serif; direction:rtl; background:#f4f4f8; color:#333; }
+
+/* هيدر */
+header {
+  background:#7a5fff; color:#fff; text-align:center;
+  padding:20px; box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  position:relative; display:flex; justify-content:center; align-items:center; flex-wrap:wrap;
+}
+header h1 { margin:0; font-size:2rem; }
+#view-cart-btn {
+  position:fixed; top:20px; left:20px;
+  background:#fff; color:#7a5fff;
+  border:none; border-radius:10px;
+  padding:10px 16px; cursor:pointer; font-weight:bold; font-size:1rem;
+  z-index:1001; display:flex; align-items:center; gap:8px;
+}
+#view-cart-btn:hover{ background:#e0e0ff; }
+#cart-count {
+  background:#ff4d4d; color:#fff; border-radius:50%; padding:3px 7px; font-size:0.75rem; font-weight:bold; position:relative; top:-6px;
+}
+
+/* روشتة */
+#prescription-container { display:flex; justify-content:center; align-items:center; gap:10px; margin:15px 0; flex-wrap:wrap; text-align:center; }
+.prescription-text { font-size:1.1rem; color:#333; font-weight:bold; display:flex; align-items:center; gap:6px; }
+.arrow { font-size:1.2rem; color:#7a5fff; animation:arrow-move 1s infinite alternate; }
+@keyframes arrow-move { from{transform:translateX(0);} to{transform:translateX(-6px);} }
+#prescription-btn { background:#7a5fff; color:#fff; padding:9px 18px; border-radius:12px; text-decoration:none; font-size:1rem; font-weight:bold; transition:background 0.3s, transform 0.1s; display:inline-block; }
+#prescription-btn:hover { background:#6848f3; transform:scale(1.03); }
+
+/* بحث */
+#search-container { padding:10px; text-align:center; }
+#search-container input { width:92%; max-width:520px; padding:10px; border-radius:8px; border:1px solid #ccc; font-size:1rem; }
+
+/* شريط الأقسام */
+#category-wrapper {
+  background: #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  border-radius: 12px; margin: 15px; padding: 10px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+}
+#category-buttons { display:flex; flex-wrap:nowrap; gap:10px; min-width:max-content; align-items:center; padding:4px; }
+#category-buttons button {
+  white-space:nowrap; padding:8px 14px; border:none; border-radius:20px;
+  background:#f0f0ff; color:#555; cursor:pointer; font-size:0.95rem; font-weight:700; transition:all .22s ease;
+}
+#category-buttons button:hover{ background:#7a5fff; color:#fff; transform:scale(1.04); }
+#category-buttons button.active{ background:#7a5fff; color:#fff; }
+#category-wrapper::-webkit-scrollbar { height:6px; }
+#category-wrapper::-webkit-scrollbar-thumb { background:#ccc; border-radius:10px; }
+#category-wrapper:hover::-webkit-scrollbar-thumb { background:#7a5fff; }
+
+/* أقسام/منتجات */
+.section { margin:20px auto; max-width:1100px; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.04); padding:12px; }
+.section h2 { color:#7a5fff; margin:0 0 10px 0; font-size:1.25rem; text-align:right; padding-right:6px; }
+.product-slider { display:flex; overflow-x:auto; scroll-behavior:smooth; gap:12px; padding:8px; }
+.product-card { background:#fff; border-radius:12px; padding:12px; min-width:180px; flex:0 0 auto; box-shadow:0 2px 8px rgba(0,0,0,0.06); text-align:center; }
+.product-card h3,.product-card h4{ color:#7a5fff; margin:4px 0; font-size:1rem; font-weight:700; }
+.product-card p{ margin:6px 0; color:#444; font-size:0.92rem; }
+.unit-buttons { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+.unit-buttons button { padding:10px 12px; border:none; border-radius:10px; background:#7a5fff; color:#fff; cursor:pointer; font-weight:700; transition:all .18s ease; }
+.unit-buttons button:hover{ background:#6848f3; transform:scale(1.03); }
+.unit-price { color:#333; font-weight:700; font-size:0.95rem; margin-top:4px; }
+
+/* نوافذ وسلة */
+#cart-overlay,#customer-form-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); display:none; justify-content:center; align-items:center; z-index:1200; }
+#cart,#customer-form { background:#fff; padding:22px; border-radius:12px; width:92%; max-width:520px; max-height:90%; overflow:auto; text-align:right; box-shadow:0 8px 26px rgba(0,0,0,0.18); }
+#cart h3,#customer-form h3{ color:#7a5fff; margin:0 0 8px 0; display:flex; gap:8px; align-items:center; justify-content:flex-end; }
+#cart ul{ list-style:none; padding:0; margin:0; }
+#cart ul li{ background:#f8f8ff; margin:10px 0; padding:10px; border-radius:10px; border:1px solid #e6e6ff; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.95rem; }
+#cart ul li div.controls{ display:flex; gap:6px; align-items:center; }
+#cart ul li button{ background:#7a5fff; color:#fff; border:none; border-radius:6px; padding:6px 8px; cursor:pointer; font-weight:700; }
+#cart ul li button:hover{ background:#6848f3; }
+#cart-total{ margin-top:12px; font-weight:800; font-size:1rem; text-align:left; }
+#checkout-btn{ width:100%; padding:11px; margin-top:12px; border:none; border-radius:10px; background:linear-gradient(90deg,#7a5fff,#5f85ff); color:#fff; font-size:1rem; font-weight:800; cursor:pointer; }
+.close-btn{ position:absolute; top:12px; left:12px; background:#ff5f5f; color:#fff; border:none; padding:6px 10px; border-radius:8px; cursor:pointer; }
+.close-btn:hover{ background:#e04b4b; }
+
+/* نموذج العميل */
+#customer-form label{ font-weight:700; display:block; margin-top:8px; color:#444; }
+#customer-form input{ width:100%; padding:10px; margin-top:6px; border-radius:8px; border:1px solid #ccc; }
+
+/* إشعار */
+#notification{ position:fixed; bottom:18px; right:18px; background:#7a5fff; color:#fff; padding:12px 16px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.18); display:none; z-index:2000; opacity:0; transition:opacity .3s; }
+
+@media (max-width:760px){
+  header h1{ font-size:1.4rem; }
+  #category-buttons { padding:6px; gap:8px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💊 صيدلية</h1>
+  <button id="view-cart-btn">🛒 <span id="cart-count">0</span></button>
+</header>
+
+<div id="prescription-container">
+  <span class="prescription-text">📩 ابعت روشتتك توصلك لحد عندك <span class="arrow">👈</span></span>
+  <a href="https://wa.me/201007036202" target="_blank" id="prescription-btn">💊 روشتة</a>
+</div>
+
+<div id="search-container">
+  <input type="text" id="search-input" placeholder="🔍 ابحث عن المنتج بالعربية أو الإنجليزية...">
+</div>
+
+<!-- شريط الأقسام -->
+<div id="category-wrapper">
+  <div id="category-buttons">
+    <button data-category="all" class="active">جميع الأقسام</button>
+    <button data-category="مسكنات">مسكنات</button>
+    <button data-category="فيتامينات">فيتامينات</button>
+    <button data-category="عناية بالشعر والبشرة">عناية بالشعر والبشرة</button>
+    <button data-category="عناية بالجسم (تخسيس وزيادة وزن)">عناية بالجسم (تخسيس وزيادة وزن)</button>
+    <button data-category="حديث الولادة">حديث الولادة</button>
+    <button data-category="الكريمات والمراهم">الكريمات والمراهم</button>
+    <button data-category="القطرات والبخاخات">القطرات والبخاخات</button>
+    <button data-category="الامراض المزمنة">الأمراض المزمنة</button>
+    <button data-category="الألبان">الألبان</button>
+    <button data-category="مضاد حيوي">مضاد حيوي</button>
+    <button data-category="احتقان الجيوب الأنفية">احتقان الجيوب الأنفية</button>
+    <button data-category="البرد والرشح والسعال">البرد والرشح والسعال</button>
+    <button data-category="الارتكارية والحساسية الجلدية">الارتكارية والحساسية الجلدية</button>
+    <button data-category="النزلة المعوية والمغص">النزلة المعوية والمغص</button>
+    <button data-category="مستحضرات تجميل">مستحضرات تجميل</button>
+    <button data-category="الجروح والحروق">الجروح والحروق</button>
+    <button data-category="أخرى">أخرى</button>
+  </div>
+</div>
+
+<div id="sections-container"><p style="text-align:center">⏳ جاري تحميل المنتجات...</p></div>
+
+<!-- سلة وبيانات العميل -->
+<div id="cart-overlay">
+  <div id="cart">
+    <button class="close-btn" id="close-cart">X</button>
+    <h3>🛒 قائمة طلباتي</h3>
+    <ul id="cart-items"></ul>
+    <p id="cart-total">💰 الإجمالي: 0.00 جنيه</p>
+    <button id="checkout-btn">✅ إتمام الطلب</button>
+  </div>
+</div>
+
+<div id="customer-form-overlay">
+  <div id="customer-form">
+    <button class="close-btn" id="close-customer-form">X</button>
+    <h3>📋 بيانات العميل</h3>
+    <form id="customer-data-form">
+      <label for="customer-name">👤 الاسم</label>
+      <input type="text" id="customer-name" placeholder="ادخل الاسم" required>
+      <label for="customer-phone">📞 رقم الهاتف</label>
+      <input type="text" id="customer-phone" placeholder="ادخل رقم الهاتف" required>
+      <label for="customer-address">🏠 العنوان</label>
+      <input type="text" id="customer-address" placeholder="ادخل العنوان" required>
+      <button type="submit">✅ إرسال الطلب عبر واتساب</button>
+    </form>
+  </div>
+</div>
+
+<div id="notification"></div>
+
+<script type="module">
+/* Firebase (نفس إعداداتك من لوحة التحكم) */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA8FMLm6fPPuPuZoq5sHFtyM7MQbENX6lo",
+  authDomain: "pharmacy-cd2e3.firebaseapp.com",
+  databaseURL: "https://pharmacy-cd2e3-default-rtdb.firebaseio.com",
+  projectId: "pharmacy-cd2e3",
+  storageBucket: "pharmacy-cd2e3.appspot.com",
+  messagingSenderId: "931752701987",
+  appId: "1:931752701987:web:ee472829158e5942aa8196"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+/* عناصر DOM */
+const sectionsContainer = document.getElementById("sections-container");
+const categoryWrapper = document.getElementById("category-wrapper");
+const categoryButtons = document.getElementById("category-buttons");
+const searchInput = document.getElementById("search-input");
+
+let allProducts = [];
+
+/* رندر الأقسام والمنتجات حسب البيانات */
+function renderSections(products){
+  sectionsContainer.innerHTML = "";
+  if(!products || products.length === 0){ sectionsContainer.innerHTML = "<p style='text-align:center'>🚫 لا توجد منتجات حالياً.</p>"; return; }
+  // الحصول على الفئات من البيانات
+  const categories = [...new Set(products.map(p=>p.category))];
+  categories.forEach(category=>{
+    const section = document.createElement("div");
+    section.className = "section";
+    section.innerHTML = `<h2>${category}</h2><div class="product-slider"></div>`;
+    const slider = section.querySelector(".product-slider");
+    products.filter(p=>p.category===category).forEach(p=>{
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <h3>${p.name_ar}</h3>
+        <h4>${p.name_en||''}</h4>
+        <p class="unit-price">علبة: ${p.price_box} جنيه — شريط: ${p.price_strip} جنيه</p>
+        <div class="unit-buttons">
+          <button data-id="${p.id}" data-unit="علبة" data-price="${p.price_box}" data-action="add-cart">🛒 اطلب علبة</button>
+          <button data-id="${p.id}" data-unit="شريط" data-price="${p.price_strip}" data-action="add-cart">🛒 اطلب شريط</button>
+        </div>
+      `;
+      slider.appendChild(card);
+    });
+    sectionsContainer.appendChild(section);
+  });
+}
+
+/* قراءة المنتجات من Firebase (المسار "products") */
+const productsRef = ref(db, "products");
+onValue(productsRef, snapshot=>{
+  const data = snapshot.val() || {};
+  // ننسق البيانات إلى مصفوفة ونحفظ id
+  allProducts = Object.keys(data).map(id=>({ ...data[id], id }));
+  renderSections(allProducts);
+  // لو يوجد بحث مفعل نطبّق الفلتر
+  const q = searchInput.value.trim().toLowerCase();
+  if(q) {
+    const filtered = allProducts.filter(p => (p.name_ar && p.name_ar.toLowerCase().includes(q)) || (p.name_en && p.name_en.toLowerCase().includes(q)));
+    renderSections(filtered);
+  }
+});
+
+/* سلة الطلبات */
+let cart = JSON.parse(localStorage.getItem("cart")||"[]");
+const cartOverlay = document.getElementById("cart-overlay");
+const cartItemsEl = document.getElementById("cart-items");
+const cartTotalEl = document.getElementById("cart-total");
+const viewCartBtn = document.getElementById("view-cart-btn");
+const closeCartBtn = document.getElementById("close-cart");
+const checkoutBtn = document.getElementById("checkout-btn");
+const customerFormOverlay = document.getElementById("customer-form-overlay");
+const customerForm = document.getElementById("customer-data-form");
+const notificationEl = document.getElementById("notification");
+const cartCountEl = document.getElementById("cart-count");
+
+function showNotification(msg){
+  notificationEl.innerText = msg;
+  notificationEl.style.display = "block";
+  setTimeout(()=>{ notificationEl.style.opacity = 1; }, 30);
+  setTimeout(()=>{ notificationEl.style.opacity = 0; setTimeout(()=>{ notificationEl.style.display="none"; },300); }, 2000);
+}
+
+/* عداد السلة */
+function updateCartCount(){
+  const count = cart.reduce((s,i)=>s + (i.quantity||0), 0);
+  cartCountEl.textContent = count;
+}
+
+/* تحميل وعرض السلة */
+function loadCart(){
+  cartItemsEl.innerHTML = "";
+  let total = 0;
+  cart.forEach((item, idx)=>{
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${item.name_ar} (${item.unit}) — ${item.price} جنيه × ${item.quantity}</span>
+      <div class="controls">
+        <button data-index="${idx}" data-action="decrease">-</button>
+        <button data-index="${idx}" data-action="increase">+</button>
+        <button data-index="${idx}" data-action="remove">🗑️</button>
+      </div>`;
+    cartItemsEl.appendChild(li);
+    total += parseFloat(item.price) * item.quantity;
+  });
+  cartTotalEl.innerHTML = `💰 الإجمالي: ${total.toFixed(2)} جنيه`;
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
+}
+loadCart();
+
+/* إضافة / تعديل في السلة عبر الضغط على أزرار المنتج */
+document.body.addEventListener("click", (e)=>{
+  const action = e.target.dataset.action;
+  const id = e.target.dataset.id;
+  if(action === "add-cart" && id){
+    const unit = e.target.dataset.unit;
+    const price = parseFloat(e.target.dataset.price||0);
+    const prod = allProducts.find(p=>p.id===id);
+    if(!prod){ showNotification("⚠️ المنتج غير متاح حالياً"); return; }
+    const idx = cart.findIndex(c=>c.id===id && c.unit===unit);
+    if(idx !== -1) cart[idx].quantity++;
+    else cart.push({ id: prod.id, name_ar: prod.name_ar, name_en: prod.name_en||'', unit, price, quantity:1 });
+    loadCart();
+    showNotification("✅ تم إضافة المنتج إلى السلة");
+  }
+});
+
+/* تحكم داخل سلة الطلبات (زيادة / نقصان / حذف) */
+cartItemsEl.addEventListener("click", (e)=>{
+  const action = e.target.dataset.action;
+  const idx = parseInt(e.target.dataset.index);
+  if(isNaN(idx)) return;
+  if(action === "increase"){ cart[idx].quantity++; loadCart(); showNotification("✅ تم زيادة الكمية"); }
+  if(action === "decrease"){ if(cart[idx].quantity>1){ cart[idx].quantity--; loadCart(); showNotification("✅ تم تقليل الكمية"); } }
+  if(action === "remove"){ cart.splice(idx,1); loadCart(); showNotification("🗑️ تم حذف المنتج"); }
+});
+
+/* فتح/غلق سلة */
+viewCartBtn.addEventListener("click", ()=>{ cartOverlay.style.display = "flex"; loadCart(); });
+closeCartBtn.addEventListener("click", ()=>{ cartOverlay.style.display = "none"; });
+
+/* إتمام الطلب -> يظهر نموذج البيانات */
+checkoutBtn.addEventListener("click", ()=>{
+  if(cart.length === 0){ showNotification("🛒 السلة فارغة"); return; }
+  cartOverlay.style.display = "none";
+  customerFormOverlay.style.display = "flex";
+});
+document.getElementById("close-customer-form").addEventListener("click", ()=>{ customerFormOverlay.style.display = "none"; });
+
+/* إرسال الطلب عبر واتساب */
+customerForm.addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const name = document.getElementById("customer-name").value.trim();
+  const phone = document.getElementById("customer-phone").value.trim();
+  const address = document.getElementById("customer-address").value.trim();
+  if(!name || !phone || !address){ alert("⚠️ من فضلك أكمل جميع البيانات"); return; }
+
+  const lines = cart.map((i, idx)=> `${idx+1}- ${i.name_ar} (${i.unit}) × ${i.quantity} = ${ (parseFloat(i.price)*i.quantity).toFixed(2) } جنيه`);
+  const total = cart.reduce((s,i)=>s + parseFloat(i.price)*i.quantity, 0).toFixed(2);
+  const message = `🧾 طلب من الموقع\n\n👤 الاسم: ${name}\n📞 الهاتف: ${phone}\n🏠 العنوان: ${address}\n\n📦 الطلب:\n${lines.join("\n")}\n\n💰 الإجمالي: ${total} جنيه\n\nشكراً لتعاملكم ❤️`;
+  const waNumber = "201007036202"; // رقم مع كود الدولة
+  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank");
+
+  // تفريغ السلة بعد الإرسال
+  cart = [];
+  loadCart();
+  customerFormOverlay.style.display = "none";
+  customerForm.reset();
+  showNotification("✅ تم إرسال الطلب عبر واتساب");
+});
+
+/* بحث */
+searchInput.addEventListener("input", ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  if(!q){ renderSections(allProducts); return; }
+  const filtered = allProducts.filter(p => (p.name_ar && p.name_ar.toLowerCase().includes(q)) || (p.name_en && p.name_en.toLowerCase().includes(q)));
+  renderSections(filtered);
+});
+
+/* الفلترة حسب الأقسام (عند الضغط على زر قسم) */
+categoryButtons.addEventListener("click", (e)=>{
+  if(e.target.tagName !== "BUTTON") return;
+  categoryButtons.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+  e.target.classList.add("active");
+  const cat = e.target.dataset.category;
+  if(cat === "all"){ renderSections(allProducts); return; }
+  const filtered = allProducts.filter(p => p.category === cat);
+  renderSections(filtered);
+});
+
+/* Scroll مع عجلة الماوس للشريط */
+categoryWrapper.addEventListener("wheel", (e)=>{
+  if(e.deltaY === 0) return;
+  e.preventDefault();
+  categoryWrapper.scrollBy({ left: e.deltaY < 0 ? -120 : 120, behavior: "smooth" });
+});
+
+/* تحسّن: استجابة للضغط على فئة عندما لا يوجد منتجات لتلك الفئة */
+</script>
+</body>
+</html>
